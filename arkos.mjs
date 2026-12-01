@@ -82,7 +82,7 @@ if (args[0] === "skills") {
   if (acao === "sync") {
     const substituir = args.includes("--substituir");
     const interativo = process.stdin.isTTY && process.stdout.isTTY;
-    const perguntar = async (nome, link) => substituir || (interativo && /^s/i.test(await casaLib0().perguntar(`${E} já existe uma skill sua chamada "${nome}"${link ? " (link)" : ""}. Trocar pela do pacote? (s/N) `)));
+    const perguntar = async (nome, link) => substituir || (interativo && /^s/i.test(await (await casaLib0()).perguntar(`${E} já existe uma skill sua chamada "${nome}"${link ? " (link)" : ""}. Trocar pela do pacote? (s/N) `)));
     const iso = args.indexOf("--so"), it = args.indexOf("--trava");
     const so = iso !== -1 ? args[iso + 1].split(",").filter(Boolean) : null;
     let r;
