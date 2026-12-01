@@ -88,7 +88,9 @@ if (args[0] === "skills") {
     let r;
     const pl = await (await import("./src/plano.mjs")).atualizarPlano();
     if (pl.erro && pl.erro !== "sem chave") console.log(`${E} plano da chave: ${pl.erro}`);
-    try { r = await sk.sincronizar({ perguntar, log: (m) => console.log(m), so, plano: sk.planoAtual() }); }
+    // --sem-extras: só as skills (instalação rápida); plugins e ferramentas ficam para o sync em segundo plano
+    const semExtras = args.includes("--sem-extras");
+    try { r = await sk.sincronizar({ perguntar, log: (m) => console.log(m), so, plano: sk.planoAtual(), semExtras }); }
     finally { if (it !== -1) { try { (await import("node:fs")).rmSync(args[it + 1], { force: true }); } catch {} } }
     const p = sk.carregarPacote();
     console.log(`${E} pacote ARKOS v${p.versao}: ${r.instaladas.length} instaladas · ${r.atualizadas.length} atualizadas · ${r.iguais.length} já em dia · ${r.pessoais.length} pessoais mantidas`);
@@ -101,7 +103,11 @@ if (args[0] === "skills") {
     if (falhou) console.log(`${ERR} pacote incompleto: ${falhou} item(ns) não instalaram. Os playbooks que dependem deles param com aviso.`);
     process.exit(falhou ? 1 : 0);
   }
-  console.log("uso: arkos skills [status|sync [--substituir]|remover]");
+  if (acao === "fundo") { // sync completo (plugins e ferramentas) em segundo plano, sem janela
+    console.log(sk.syncEmSegundoPlano(join(CLI_DIR, "arkos.mjs")) ? `${E} plugins e ferramentas instalando em segundo plano (log: ~/.arkos/skills-sync.log)` : `${E} já tem um sync rodando`);
+    process.exit(0);
+  }
+  console.log("uso: arkos skills [status|sync [--substituir] [--sem-extras]|fundo|remover]");
   process.exit(2);
 }
 

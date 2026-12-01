@@ -4,7 +4,7 @@
 # põe `arkos` no PATH do usuário e sincroniza as skills. Chave VIP baixa também o pacote VIP do servidor da base.
 # Variáveis opcionais: ARKOS_ORG, ARKOS_BASE_URL, ARKOS_CHAVE (sem perguntar), ARKOS_APP (pasta de instalação).
 $ErrorActionPreference = 'Stop'
-$Org = if ($env:ARKOS_ORG) { $env:ARKOS_ORG } else { '__ORG_PADRAO__' }
+$Org = if ($env:ARKOS_ORG) { $env:ARKOS_ORG } else { 'SystemEndstate' }
 if ($Org -match '[<>]') { throw "Defina a organização do GitHub: `$env:ARKOS_ORG = 'nome-da-org' e rode de novo." }
 $Repo = "https://github.com/$Org/arkos"
 $Raw = "https://raw.githubusercontent.com/$Org/arkos/main"
@@ -82,6 +82,8 @@ $env:Path = "$env:Path;$bin"
 # 5. casa + skills (VIP: o sync puxa o pacote VIP do servidor da base com a chave)
 $arkos = Join-Path $app 'arkos.mjs'
 if (-not $j.casa) { node $arkos setup }
-node $arkos skills sync
+# rápido: só as skills agora; plugins e ferramentas (hyperresearch etc.) seguem em segundo plano, sem janela
+node $arkos skills sync --sem-extras
 if ($LASTEXITCODE -ne 0) { Write-Host 'ATENCAO: pacote de skills incompleto (veja acima). Rode de novo: arkos skills sync' -ForegroundColor Red; exit 1 }
+node $arkos skills fundo
 Write-Host 'Pronto. Abra um terminal novo e rode: arkos'
