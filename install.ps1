@@ -4,12 +4,12 @@
 # põe `arkos` no PATH do usuário e sincroniza as skills. Chave VIP baixa também o pacote VIP do servidor da base.
 # Variáveis opcionais: ARKOS_ORG, ARKOS_BASE_URL, ARKOS_CHAVE (sem perguntar), ARKOS_APP (pasta de instalação).
 $ErrorActionPreference = 'Stop'
-$Org = if ($env:ARKOS_ORG) { $env:ARKOS_ORG } else { 'SystemEndstate' }
+$Org = if ($env:ARKOS_ORG) { $env:ARKOS_ORG } else { '__ORG_PADRAO__' }
 if ($Org -match '[<>]') { throw "Defina a organização do GitHub: `$env:ARKOS_ORG = 'nome-da-org' e rode de novo." }
 $Repo = "https://github.com/$Org/arkos"
 $Raw = "https://raw.githubusercontent.com/$Org/arkos/main"
 $Zip = "https://codeload.github.com/$Org/arkos/zip/refs/heads/main"
-$Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { 'https://arkos-mcp.s334eh.easypanel.host' }
+$Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { 'https://arkos-mcp.nceuij.easypanel.host' }
 
 # UTF-8 SEM BOM: o Windows PowerShell 5.1 põe BOM com -Encoding utf8, e o Claude Code e o Node recusam o JSON
 function Write-SemBom($caminho, $texto) { [IO.File]::WriteAllText($caminho, $texto, (New-Object Text.UTF8Encoding $false)) }
