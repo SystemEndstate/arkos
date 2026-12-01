@@ -17,7 +17,7 @@ export function planoLocal(arq = join(casa(), "licenca.txt")) {
       const p = JSON.parse(Buffer.from(partes[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
       return p && p.plano === "vip" ? "vip" : "membro";
     }
-    const c = JSON.parse(readFileSync(join(casa(), "plano.json"), "utf8"));
+    const c = JSON.parse(readFileSync(join(casa(), "plano.json"), "utf8").replace(/^﻿/, ""));
     return c && c.plano === "vip" && c.status !== "suspensa" ? "vip" : "membro";
   } catch { return "membro"; }
 }

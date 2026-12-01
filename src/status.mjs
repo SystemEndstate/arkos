@@ -40,7 +40,7 @@ export async function checarBase() {
   if (!caminho) return { estado: "off", texto: `base ARKOS não conectada · ${n} módulos · MCP pendente` };
   let srv;
   try {
-    const cfg = JSON.parse(readFileSync(caminho, "utf8"));
+    const cfg = JSON.parse(readFileSync(caminho, "utf8").replace(/^﻿/, "")); // PowerShell 5.1 grava com BOM
     srv = cfg.mcpServers?.["arkos-base"] || Object.values(cfg.mcpServers || {})[0];
     if (!srv) throw new Error("sem servidor no arquivo");
   } catch (e) {

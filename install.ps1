@@ -11,6 +11,9 @@ $Raw = "https://raw.githubusercontent.com/$Org/arkos/main"
 $Zip = "https://codeload.github.com/$Org/arkos/zip/refs/heads/main"
 $Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { 'https://arkos-mcp.s334eh.easypanel.host' }
 
+# UTF-8 SEM BOM: o Windows PowerShell 5.1 põe BOM com -Encoding utf8, e o Claude Code e o Node recusam o JSON
+function Write-SemBom($caminho, $texto) { [IO.File]::WriteAllText($caminho, $texto, (New-Object Text.UTF8Encoding $false)) }
+
 foreach ($req in 'node', 'claude') {
   if (-not (Get-Command $req -ErrorAction SilentlyContinue)) { throw "Falta '$req' no PATH. Instale antes de continuar." }
 }
@@ -55,19 +58,19 @@ $Base = $Base.TrimEnd('/') -replace '/mcp$', ''
 
 # 3. config: base, origem das atualizações (GitHub), auto-atualização ligada
 $cfg = Join-Path $casa 'config.json'
-$j = if (Test-Path $cfg) { Get-Content $cfg -Raw | ConvertFrom-Json } else { [pscustomobject]@{ prestador = $env:USERNAME } }
+$j = if (Test-Path $cfg) { (Get-Content $cfg -Raw -Encoding utf8).TrimStart([char]0xFEFF) | ConvertFrom-Json } else { [pscustomobject]@{ prestador = $env:USERNAME } }
 # MCP da base: arquivo só do usuário, com a chave no cabeçalho (o Claude Code lê com --mcp-config)
 $mcpArq = $null
 if ($Base -and (Test-Path $lic)) {
   $mcpArq = Join-Path $casa 'arkos-base.mcp.json'
   $licTxt = (Get-Content $lic -Raw).Trim()
   $mcp = @{ mcpServers = @{ 'arkos-base' = @{ type = 'http'; url = "$Base/mcp"; headers = @{ Authorization = "Bearer $licTxt" } } } }
-  $mcp | ConvertTo-Json -Depth 10 | Set-Content $mcpArq -Encoding utf8
+  Write-SemBom $mcpArq ($mcp | ConvertTo-Json -Depth 10)
   try { icacls $mcpArq /inheritance:r /grant:r "$($env:USERNAME):(R,W)" | Out-Null } catch {}
 }
 $j | Add-Member -NotePropertyName base -NotePropertyValue ([pscustomobject]@{ url = $Base; mcpConfig = $mcpArq }) -Force
 $j | Add-Member -NotePropertyName atualizacao -NotePropertyValue ([pscustomobject]@{ fonte = "$Raw/versao.json"; zip = $Zip; auto = $true }) -Force
-$j | ConvertTo-Json -Depth 10 | Set-Content $cfg -Encoding utf8
+Write-SemBom $cfg ($j | ConvertTo-Json -Depth 10)
 
 # 4. PATH do usuário
 $bin = Join-Path $app 'bin'

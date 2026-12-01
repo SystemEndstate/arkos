@@ -173,9 +173,9 @@ const claudeArgs = [
   "--plugin-dir", join(CLI_DIR, "plugin"),
   "--append-system-prompt-file", join(CLI_DIR, "prompt", "arkos.md"),
 ];
-const { config } = await import("./lib/core.mjs");
+const { config, semBom } = await import("./lib/core.mjs");
 const mcp = config().base?.mcpConfig;
-if (mcp && existsSync(mcp)) claudeArgs.push("--mcp-config", mcp);
+if (mcp && existsSync(mcp)) { semBom(mcp); claudeArgs.push("--mcp-config", mcp); }
 claudeArgs.push(...args);
 
 const projeto = basename(process.cwd());
