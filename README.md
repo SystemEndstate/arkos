@@ -68,7 +68,7 @@ Windows, PowerShell:
 irm https://raw.githubusercontent.com/SystemEndstate/arkos/main/install.ps1 | iex
 ```
 
-Requisitos: Node 18+ e [Claude Code](https://claude.com/claude-code). O instalador pede só a sua chave ARKOS (`ARK1...`) e já conecta a base.
+Requisitos: Node 18+ e [Claude Code](https://claude.com/claude-code). O instalador pede só a sua chave ARKOS (12 caracteres) e já conecta a base.
 Depois rode `arkos` num terminal novo.
 
 ## Atualizar

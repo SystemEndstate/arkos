@@ -9,7 +9,7 @@ if ($Org -match '[<>]') { throw "Defina a organização do GitHub: `$env:ARKOS_O
 $Repo = "https://github.com/$Org/arkos"
 $Raw = "https://raw.githubusercontent.com/$Org/arkos/main"
 $Zip = "https://codeload.github.com/$Org/arkos/zip/refs/heads/main"
-$Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { 'https://base-systemarkos.s334eh.easypanel.host' }
+$Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { 'https://arkos-mcp.s334eh.easypanel.host' }
 
 foreach ($req in 'node', 'claude') {
   if (-not (Get-Command $req -ErrorAction SilentlyContinue)) { throw "Falta '$req' no PATH. Instale antes de continuar." }
@@ -39,15 +39,16 @@ if (Test-Path (Join-Path $app '.git')) {
 Push-Location $app
 try { npm install --omit=dev --no-fund --no-audit --silent | Out-Null } finally { Pop-Location }
 
-# 2. chave (licença ARK1): guardada só em ~/.arkos/licenca.txt
+# 2. chave ARKOS (12 caracteres): guardada só em ~/.arkos/licenca.txt
 $lic = Join-Path $casa 'licenca.txt'
 $chave = $env:ARKOS_CHAVE
 if (-not $chave) {
-  $chave = if (Test-Path $lic) { Read-Host 'Cole a chave nova (Enter = manter a atual)' } else { Read-Host 'Cole a sua chave ARKOS (ARK1...)' }
+  $chave = if (Test-Path $lic) { Read-Host 'Cole a chave nova (Enter = manter a atual)' } else { Read-Host 'Cole a sua chave ARKOS (12 caracteres)' }
 }
 if ($chave) {
   $chave = $chave.Trim()
-  if ($chave -notmatch '^ARK1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$') { throw 'Chave em formato inválido (esperado ARK1.xxx.yyy).' }
+  if ($chave -notmatch '^ARK1\.') { $chave = ($chave -replace '[\s-]', '').ToUpper() }
+  if ($chave -notmatch '^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{12}$' -and $chave -notmatch '^ARK1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$') { throw 'Chave inválida: são 12 letras/números, como K7M4QX9P2HTD.' }
   Set-Content $lic $chave -Encoding ascii -NoNewline
 }
 $Base = $Base.TrimEnd('/') -replace '/mcp$', ''

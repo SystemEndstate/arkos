@@ -2,7 +2,7 @@
   "mcpServers": {
     "arkos-base": {
       "type": "http",
-      "url": "https://base-systemarkos.s334eh.easypanel.host/mcp",
+      "url": "https://arkos-mcp.s334eh.easypanel.host/mcp",
       "headers": { "Authorization": "Bearer ${ARKOS_BASE_TOKEN}" }
     }
   }
