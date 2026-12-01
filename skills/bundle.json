@@ -1,8 +1,8 @@
 {
-  "versao": "0.4.4",
-  "arquivo": "skills-terceiros-0.4.4.tar.gz",
-  "sha256": "3b102efcc517b5f5505e871ca7bbe956823b8f21227b6df133aaf7b8cda98ba0",
-  "tamanho": 98561251,
-  "skills": 232,
-  "url": "https://github.com/SystemEndstate/arkos/releases/download/skills-0.4.4/skills-terceiros-0.4.4.tar.gz"
+  "versao": "0.5.0",
+  "arquivo": "skills-terceiros-0.5.0.tar.gz",
+  "sha256": "d4aca3baf349fada97bd04719e4118cb6240a534119347ab6f78b283a5534cc6",
+  "tamanho": 97274031,
+  "skills": 224,
+  "url": "https://github.com/SystemEndstate/arkos/releases/download/skills-0.5.0/skills-terceiros-0.5.0.tar.gz"
 }

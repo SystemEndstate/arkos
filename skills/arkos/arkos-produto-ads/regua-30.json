@@ -1,0 +1,46 @@
+{
+  "regua": "produto-ads-30",
+  "versao": "1.0.0",
+  "atualizado": "2026-12-01",
+  "objeto": "Produto ou oferta achado pela Biblioteca de Anúncios (infoproduto, low ticket, dropshipping, nicho, concorrente). 30 critérios sim/não em 6 blocos de 5.",
+  "nota_max": 30,
+  "bloco_b_calculado": "O bloco B sai dos números da coleta (scripts/placar.py). Os blocos A, C, D, E e F são julgamento com a página de venda aberta, e cada sim precisa de justificativa curta.",
+  "blocos": [
+    {"sigla": "A", "nome": "Demanda", "criterios": [
+      {"id": "A1", "nome": "Dor urgente", "pergunta": "O produto resolve uma dor que a pessoa quer resolver agora?"},
+      {"id": "A2", "nome": "Público massivo", "pergunta": "O público cabe em milhões de pessoas no país?"},
+      {"id": "A3", "nome": "Tendência estável ou crescente", "pergunta": "A busca e os anúncios do tema estão estáveis ou subindo?"},
+      {"id": "A4", "nome": "Resultado em até 7 dias", "pergunta": "O comprador vê algum resultado em até 7 dias?"},
+      {"id": "A5", "nome": "Evergreen", "pergunta": "Vende o ano todo, sem depender de data ou moda?"}]},
+    {"sigla": "B", "nome": "Prova de escala", "criterios": [
+      {"id": "B6", "nome": "50+ anúncios ativos", "regra": "ativos >= 50"},
+      {"id": "B7", "nome": "Nicho com 8 mil+ anúncios", "regra": "nicho_ativos >= 8000 (ou 3+ páginas grandes no nicho)"},
+      {"id": "B8", "nome": "Anúncio no ar há 90+ dias", "regra": "dias_max >= 90"},
+      {"id": "B9", "nome": "Criativo duplicado em escala", "regra": "copias / amostra > 1,2"},
+      {"id": "B10", "nome": "1 mil+ curtidas ou 10 mil+ prova", "regra": "curtidas >= 1000 ou prova_declarada >= 10000"}]},
+    {"sigla": "C", "nome": "Oferta", "criterios": [
+      {"id": "C11", "nome": "Preço no ponto doce", "pergunta": "O preço está na faixa que mais aparece nos anúncios do nicho?"},
+      {"id": "C12", "nome": "Bump ou upsell visível", "pergunta": "Checkout ou página mostram order bump ou upsell sem comprar?"},
+      {"id": "C13", "nome": "Entrega digital imediata", "pergunta": "A entrega é imediata (ou o envio é simples e previsível)?"},
+      {"id": "C14", "nome": "Garantia explícita", "pergunta": "A página mostra garantia com prazo?"},
+      {"id": "C15", "nome": "Promessa específica", "pergunta": "A promessa tem número, prazo ou resultado concreto?"}]},
+    {"sigla": "D", "nome": "Tráfego", "criterios": [
+      {"id": "D16", "nome": "Público amplo e barato", "pergunta": "Dá para anunciar com público aberto sem CPM caro?"},
+      {"id": "D17", "nome": "Criativo replicável sem expert", "pergunta": "Os criativos vencedores podem ser feitos sem o rosto de um especialista?"},
+      {"id": "D18", "nome": "Gancho visual em 3 s", "pergunta": "O produto se mostra em imagem nos 3 primeiros segundos?"},
+      {"id": "D19", "nome": "Vende sem marca pessoal", "pergunta": "A venda não depende de autoridade ou seguidores do dono?"},
+      {"id": "D20", "nome": "Baixo risco na Meta", "pergunta": "O tema fica fora de saúde sensível, finanças agressivas e promessas que a Meta barra?"}]},
+    {"sigla": "E", "nome": "Produção", "criterios": [
+      {"id": "E21", "nome": "Produzível em 7 dias com IA", "pergunta": "Uma versão própria sai em até 7 dias com IA?"},
+      {"id": "E22", "nome": "Custo por cópia perto de zero", "pergunta": "Cada venda a mais custa quase nada para entregar?"},
+      {"id": "E23", "nome": "Baixo reembolso", "pergunta": "O tipo de produto costuma ter pouco reembolso?"},
+      {"id": "E24", "nome": "Adaptável BR↔EUA", "pergunta": "Dá para adaptar para o outro mercado sem refazer tudo?"},
+      {"id": "E25", "nome": "Sem barreira legal", "pergunta": "Não precisa de registro, licença ou profissional habilitado?"}]},
+    {"sigla": "F", "nome": "Esteira", "criterios": [
+      {"id": "F26", "nome": "Escada de upsell", "pergunta": "Existe produto natural mais caro para oferecer depois?"},
+      {"id": "F27", "nome": "Recompra ou coleção", "pergunta": "O comprador volta para comprar mais volumes ou kits?"},
+      {"id": "F28", "nome": "Gera lista", "pergunta": "A venda gera lista de contatos reaproveitável?"},
+      {"id": "F29", "nome": "Vira assinatura ou app", "pergunta": "O produto pode virar assinatura, clube ou app?"},
+      {"id": "F30", "nome": "Espaço para mecanismo único", "pergunta": "Há espaço para um mecanismo próprio que diferencie a oferta?"}]}
+  ]
+}

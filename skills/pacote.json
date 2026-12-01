@@ -533,6 +533,20 @@
       "acesso": "todos"
     },
     {
+      "nome": "arkos-produto-ads",
+      "modulos": [
+        "oferta",
+        "pesquisa",
+        "trafego"
+      ],
+      "licenca": "ARKOS (própria)",
+      "fonte": {
+        "tipo": "repo",
+        "caminho": "skills/arkos/arkos-produto-ads"
+      },
+      "acesso": "todos"
+    },
+    {
       "nome": "ai-seo",
       "modulos": [
         "seo"
