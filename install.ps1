@@ -9,7 +9,7 @@ if ($Org -match '[<>]') { throw "Defina a organização do GitHub: `$env:ARKOS_O
 $Repo = "https://github.com/$Org/arkos"
 $Raw = "https://raw.githubusercontent.com/$Org/arkos/main"
 $Zip = "https://codeload.github.com/$Org/arkos/zip/refs/heads/main"
-$Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { '' }
+$Base = if ($env:ARKOS_BASE_URL) { $env:ARKOS_BASE_URL } else { 'https://base-systemarkos.s334eh.easypanel.host' }
 
 foreach ($req in 'node', 'claude') {
   if (-not (Get-Command $req -ErrorAction SilentlyContinue)) { throw "Falta '$req' no PATH. Instale antes de continuar." }
@@ -42,18 +42,29 @@ try { npm install --omit=dev --no-fund --no-audit --silent | Out-Null } finally 
 # 2. chave (licença ARK1): guardada só em ~/.arkos/licenca.txt
 $lic = Join-Path $casa 'licenca.txt'
 $chave = $env:ARKOS_CHAVE
-if (-not $chave -and -not (Test-Path $lic)) { $chave = Read-Host 'Cole a sua chave ARKOS (ARK1...)' }
+if (-not $chave) {
+  $chave = if (Test-Path $lic) { Read-Host 'Cole a chave nova (Enter = manter a atual)' } else { Read-Host 'Cole a sua chave ARKOS (ARK1...)' }
+}
 if ($chave) {
   $chave = $chave.Trim()
   if ($chave -notmatch '^ARK1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$') { throw 'Chave em formato inválido (esperado ARK1.xxx.yyy).' }
   Set-Content $lic $chave -Encoding ascii -NoNewline
 }
-if (-not $Base) { $Base = Read-Host 'Endereço da base ARKOS (Enter = sem base por enquanto)' }
+$Base = $Base.TrimEnd('/') -replace '/mcp$', ''
 
 # 3. config: base, origem das atualizações (GitHub), auto-atualização ligada
 $cfg = Join-Path $casa 'config.json'
 $j = if (Test-Path $cfg) { Get-Content $cfg -Raw | ConvertFrom-Json } else { [pscustomobject]@{ prestador = $env:USERNAME } }
-$j | Add-Member -NotePropertyName base -NotePropertyValue ([pscustomobject]@{ url = $Base; mcpConfig = $null }) -Force
+# MCP da base: arquivo só do usuário, com a chave no cabeçalho (o Claude Code lê com --mcp-config)
+$mcpArq = $null
+if ($Base -and (Test-Path $lic)) {
+  $mcpArq = Join-Path $casa 'arkos-base.mcp.json'
+  $licTxt = (Get-Content $lic -Raw).Trim()
+  $mcp = @{ mcpServers = @{ 'arkos-base' = @{ type = 'http'; url = "$Base/mcp"; headers = @{ Authorization = "Bearer $licTxt" } } } }
+  $mcp | ConvertTo-Json -Depth 10 | Set-Content $mcpArq -Encoding utf8
+  try { icacls $mcpArq /inheritance:r /grant:r "$($env:USERNAME):(R,W)" | Out-Null } catch {}
+}
+$j | Add-Member -NotePropertyName base -NotePropertyValue ([pscustomobject]@{ url = $Base; mcpConfig = $mcpArq }) -Force
 $j | Add-Member -NotePropertyName atualizacao -NotePropertyValue ([pscustomobject]@{ fonte = "$Raw/versao.json"; zip = $Zip; auto = $true }) -Force
 $j | ConvertTo-Json -Depth 10 | Set-Content $cfg -Encoding utf8
 

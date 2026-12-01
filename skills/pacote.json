@@ -1,5 +1,5 @@
 {
-  "versao": "0.4.3",
+  "versao": "0.4.4",
   "nota": "Curadoria: Harpa. Só MIT/Apache/BSD ou equivalentes, com LICENSE junto. Chaves de API nunca vão no pacote; 'custo' avisa quando a skill usa API paga.",
   "skills": [
     {
@@ -4073,7 +4073,10 @@
         "tipo": "repo",
         "caminho": "skills/arkos/arkos-notas"
       },
-      "acesso": "todos"
+      "acesso": "todos",
+      "scanner_aceito": {
+        "Malicious Code": "revisado 01/12/2026: scripts/notas.py só LÊ ~/.claude/jev (Sistema 1 do dono) se existir; não grava config; sem Jev cai na nota do Claude"
+      }
     },
     {
       "nome": "arkos-outbound-eua",
