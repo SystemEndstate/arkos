@@ -1,6 +1,6 @@
 {
   "name": "arkos-cli",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Terminal ARKOS: Claude Code com a camada ARKOS (banner, módulos, statusLine, hooks, /arkos, /relatorio).",
   "type": "module",
   "bin": {
