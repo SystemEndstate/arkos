@@ -5,7 +5,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { statusPacote } from "../lib/skills-pacote.mjs";
 import { config, profile, prestador, countSkills, versaoAtual, modules } from "../lib/core.mjs";
 
-const TIMEOUT_MS = 1500;
+const TIMEOUT_MS = 1500; // fonte de atualização
+export const TIMEOUT_BASE_MS = 6000; // base remota: 2 POSTs de ~0,7 s cada + TLS; 1,5 s dava falso "fora do ar"
 
 async function comTimeout(promessa, ms = TIMEOUT_MS) {
   let t;
@@ -50,14 +51,14 @@ export async function checarBase() {
   const headers = { "content-type": "application/json", accept: "application/json, text/event-stream" };
   for (const [k, v] of Object.entries(srv.headers || {})) headers[k] = String(v).replace(/\$\{(\w+)\}/g, (_, e) => process.env[e] || "");
   const t0 = Date.now();
-  const post = (body, extra = {}, ms = TIMEOUT_MS) => comTimeout(fetch(srv.url, { method: "POST", headers: { ...headers, ...extra }, body: JSON.stringify(body) }), ms);
+  const post = (body, extra = {}, ms = TIMEOUT_BASE_MS) => comTimeout(fetch(srv.url, { method: "POST", headers: { ...headers, ...extra }, body: JSON.stringify(body) }), ms);
   try {
     // spec MCP 2026-07-28: sem initialize/sessão; server/discover anuncia versões e capacidades.
     // Servidor antigo (2025-*) não conhece o método: cai no initialize.
     let r = await post({ jsonrpc: "2.0", id: 1, method: "server/discover", params: { _meta: { protocolVersion: MCP_NOVA } } }, { "mcp-protocol-version": MCP_NOVA });
     if (r.status !== 401 && r.status !== 403 && !(r.ok && (await respostaJsonRpc(r))?.result)) {
-      const resta = TIMEOUT_MS * 1.2 - (Date.now() - t0);
-      r = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: MCP_ANTIGA, capabilities: {}, clientInfo: { name: "arkos", version: versaoAtual() } } }, {}, Math.max(resta, 300));
+      const resta = TIMEOUT_BASE_MS - (Date.now() - t0);
+      r = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: MCP_ANTIGA, capabilities: {}, clientInfo: { name: "arkos", version: versaoAtual() } } }, {}, Math.max(resta, 1500));
     }
     if (r.status === 401 || r.status === 403) return { estado: "erro", texto: "base ARKOS recusou o acesso", motivo: `login inválido (${r.status})` };
     if (!r.ok) return { estado: "erro", texto: "base ARKOS fora do ar", motivo: `HTTP ${r.status}` };
@@ -65,7 +66,7 @@ export async function checarBase() {
   } catch (e) {
     const cod = e.cause?.code || e.cause?.errors?.[0]?.code || "";
     const MOTIVOS = { ECONNREFUSED: "conexão recusada", ENOTFOUND: "endereço não encontrado", ECONNRESET: "conexão caiu", ETIMEDOUT: "sem resposta", CERT_HAS_EXPIRED: "certificado vencido" };
-    const motivo = /tempo/.test(String(e.message)) ? "sem resposta em 1,5 s" : MOTIVOS[cod] || cod || "sem conexão";
+    const motivo = /tempo/.test(String(e.message)) ? `sem resposta em ${String(TIMEOUT_BASE_MS / 1000).replace(".", ",")} s` : MOTIVOS[cod] || cod || "sem conexão";
     return { estado: "erro", texto: "base ARKOS fora do ar", motivo };
   }
 }
@@ -112,6 +113,17 @@ export async function checarAtualizacao() {
     if (v && compararVersao(v, versaoAtual()) > 0) return { estado: "aviso", texto: `nova versão ARKOS v${String(v).replace(/^v/, "")} disponível · arkos update` };
   } catch {}
   return null;
+}
+
+// Checagem periódica estável: uma falha isolada depois de "ok" não derruba a barra; só 2 seguidas.
+export function checadorEstavel(checar = statusCompleto, tolerancia = 1) {
+  let ultimoOk = null, falhas = 0;
+  return async (...a) => {
+    const s = await checar(...a);
+    if (s?.base?.estado === "ok") { ultimoOk = s.base; falhas = 0; return s; }
+    if (s?.base?.estado === "erro" && ultimoOk && ++falhas <= tolerancia) return { ...s, base: ultimoOk };
+    return s;
+  };
 }
 
 export async function statusCompleto(cwd = process.cwd()) {

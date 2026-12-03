@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { CLI_DIR, HOME_DIR, VERSION, writeJson, loadState, saveState, sessionPath, config as config0 } from "./lib/core.mjs";
 import { bannerLines } from "./lib/banner.mjs";
-import { statusCompleto } from "./src/status.mjs";
+import { statusCompleto, checadorEstavel } from "./src/status.mjs";
 import { ativarVT } from "./lib/console.mjs";
 import * as marcaLib from "./lib/marca.mjs";
 
@@ -20,13 +20,15 @@ if (args[0] === "update") {
   // Atualiza a CLI: git pull (instalação por clone) ou zip do GitHub (atualizacao.zip), npm install e skills sync
   // (chave VIP: o sync baixa de novo o pacote VIP da base).
   const { execFileSync } = await import("node:child_process");
-  const run = (cmd, a) => execFileSync(cmd, a, { cwd: CLI_DIR, stdio: "inherit", windowsHide: true, shell: process.platform === "win32" });
+  // shell só para git/npm (npm é .cmd no Windows); o node vai sem shell: com shell, o caminho do node em Program Files
+  // e a pasta do usuário com espaço quebram ("'C:\Program' não é reconhecido") e o skills sync nunca rodava.
+  const run = (cmd, a, shell = process.platform === "win32") => execFileSync(cmd, a, { cwd: CLI_DIR, stdio: "inherit", windowsHide: true, shell });
   try {
     if (existsSync(join(CLI_DIR, ".git"))) run("git", ["pull", "--ff-only"]);
     else await (await import("./lib/atualizar.mjs")).atualizarPorZip(config0().atualizacao?.zip, CLI_DIR);
     run("npm", ["install", "--omit=dev", "--no-fund", "--no-audit"]);
     // o pacote de skills vem junto com o framework (skills novas chegam para todos)
-    run(process.execPath, [join(CLI_DIR, "arkos.mjs"), "skills", "sync"]);
+    run(process.execPath, [join(CLI_DIR, "arkos.mjs"), "skills", "sync"], false);
     console.log(`${marcaLib.etiqueta()} atualizada.`);
   } catch {
     console.error(`${marcaLib.etiqueta("erro")} não consegui atualizar sozinha. Na pasta ${CLI_DIR}: git pull && npm install`);
@@ -236,7 +238,7 @@ ${marcaLib.etiqueta("erro")} a moldura falhou: ${e?.message || e}
     process.on("uncaughtException", falhou);
     process.on("unhandledRejection", falhou);
     const { code, retomar } = await runInPty(resolveClaude(claudeCmd), claudeArgs, { ...env, CLAUDE_CODE_NO_FLICKER: "1", ARKOS_RODAPE_FIXO: "1" }, title,
-      { checar: () => statusCompleto(), aoStatus: guardarStatus, rodape: rodapeFixo, sixel });
+      { checar: checadorEstavel(), aoStatus: guardarStatus, rodape: rodapeFixo, sixel });
     process.stdout.write("\n" + bannerLines().join("\n") + "\n");
     if (retomar) process.stdout.write(`\n  \x1b[38;2;107;114;128mRetomar esta sessão:\x1b[0m arkos --resume ${retomar}\n`);
     process.stdout.write("\n");
